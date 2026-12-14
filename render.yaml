@@ -1,0 +1,33 @@
+# Render Blueprint — 무료(Free) 플랜 $0/month 로 시작.
+# Starter($7/월)로 올리면 15분 미사용 슬립이 사라집니다.
+services:
+  - type: web
+    name: ai-office-relay
+    runtime: python
+    plan: free
+    region: singapore
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.6"
+      - key: RELAY_SHARED_KEY
+        sync: false
+      - key: SESSION_SECRET
+        sync: false
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: ALLOWED_EMAILS
+        sync: false
+      - key: ALLOWED_ORIGINS
+        sync: false
+      - key: STATE_PATH
+        value: /tmp/ai_office_relay/state.json
+      - key: RATE_LIMIT_PER_MINUTE
+        value: "60"
+      - key: SESSION_TTL_HOURS
+        value: "24"
+      - key: MAX_ITEMS
+        value: "100"
