@@ -85,6 +85,9 @@ def _authenticate(request: Request) -> str:
     authorization = request.headers.get("Authorization", "")
     if authorization.lower().startswith("bearer "):
         token = authorization[7:].strip()
+        # 뮤즈 같은 외부 연결 도구는 열쇠를 "Bearer 열쇠" 모양으로 보내기도 함
+        if compare_shared_key(token, settings.relay_shared_key):
+            return "key"
         try:
             payload = verify_session_token(token, settings.effective_session_secret)
         except AuthError as exc:

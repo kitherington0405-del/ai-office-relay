@@ -134,3 +134,9 @@ def test_request_rate_limit_returns_429_with_retry_after(tmp_path):
     assert int(response.headers["Retry-After"]) >= 1
     # 윈도우가 지나면 다시 통과한다
     assert app.state.limiter.hit("key", now=time.time() + 61) is None
+
+
+def test_shared_key_works_as_bearer(client, key_headers):
+    key = key_headers["X-API-Key"]
+    response = client.get("/api/muse-chat/pending", headers={"Authorization": f"Bearer {key}"})
+    assert response.status_code == 200
