@@ -4,7 +4,7 @@
 - meeting_turns 1~10 (기본 1). 1이면 1회 질문, 2 이상이면 자동 회의.
 - 회의 첫 턴은 source="agent-room" (메타 뮤즈).
 - /reply로 pending → done이 될 때만 다음 턴을 큐에 넣는다.
-- 뮤즈(web·agent-room) 다음은 pickle, pickle 다음은 agent-room으로 번갈아 진행.
+- 순서: 뮤즈(web·agent-room) → pickle(피클 AI) → claude(김대리) → 다시 뮤즈.
 - turns_left=0이면 종료(다음 턴 없음).
 - 무한루프 방지 3중: 턴 상한 / 중복 reply / 같은 회의에 pending 턴이 있으면 추가 생성 금지.
 """
@@ -16,7 +16,7 @@ from typing import Any
 TURN_CAP_MIN = 1
 TURN_CAP_MAX = 10
 MUSE_SOURCES = ("web", "agent-room")
-SPEAKER_LABELS = {"web": "메타 뮤즈", "agent-room": "메타 뮤즈", "pickle": "피클 AI"}
+SPEAKER_LABELS = {"web": "메타 뮤즈", "agent-room": "메타 뮤즈", "pickle": "피클 AI", "claude": "김대리"}
 
 
 def speaker_label(source: str | None) -> str:
@@ -37,6 +37,8 @@ def header(turn_index: int, max_turns: int, topic: str) -> str:
 def next_source(current_source: str) -> str:
     if current_source in MUSE_SOURCES:
         return "pickle"
+    if current_source == "pickle":
+        return "claude"
     return "agent-room"
 
 

@@ -1,4 +1,4 @@
-"""AI 비서실 릴레이 — 피클 AI ↔ 메타 뮤즈 자동 회의용 FastAPI 서버.
+"""AI 비서실 릴레이 — 메타 뮤즈 · 피클 AI · 김대리(Claude) 자동 회의용 FastAPI 서버.
 
 키·이메일·클라이언트 ID·CORS는 전부 환경변수에서만 온다(코드에 하드코딩 금지).
 """
@@ -59,7 +59,7 @@ class GoogleLoginIn(BaseModel):
 
 class SendIn(BaseModel):
     message: str = Field(min_length=1, max_length=8000)
-    source: Literal["web", "agent-room", "pickle"] = "agent-room"
+    source: Literal["web", "agent-room", "pickle", "claude"] = "agent-room"
     meeting_turns: int = Field(default=1, ge=1, le=10)
     topic: str | None = Field(default=None, max_length=200)
 
@@ -212,7 +212,7 @@ def create_app(settings: Settings | None = None, store: Store | None = None) -> 
 
     @app.get("/api/muse-chat/pending")
     async def muse_pending(
-        source: str | None = Query(default=None, description="쉼표로 구분: web,agent-room,pickle"),
+        source: str | None = Query(default=None, description="쉼표로 구분: web,agent-room,pickle,claude"),
         limit: int = Query(default=20, ge=1, le=100),
         auth: str = Depends(require_auth),
     ) -> dict:

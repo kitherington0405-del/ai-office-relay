@@ -55,8 +55,8 @@ def test_four_turn_meeting_runs_to_end(client, key_headers):
         sources.append(nxt["source"])
         current = nxt
 
-    # 뮤즈 → 피클 → 뮤즈 → 피클 교대
-    assert sources == ["agent-room", "pickle", "agent-room", "pickle"]
+    # 뮤즈 → 피클 → 김대리 → 뮤즈 순환
+    assert sources == ["agent-room", "pickle", "claude", "agent-room"]
 
     # 마지막 턴 reply 뒤에는 다음 턴이 없다
     final = _reply(client, key_headers, current["id"], "정리하고 마칩니다.")
@@ -115,6 +115,15 @@ def test_pending_filter_by_source(client, key_headers):
     assert signal["has_pending"] is True
     assert signal["pending_count"] == 2
     assert signal["by_source"] == {"pickle": 1, "agent-room": 1}
+
+
+def test_claude_seat_single_question(client, key_headers):
+    body = _send(client, key_headers, message="김대리에게", source="claude")
+    assert body["item"]["source"] == "claude"
+    mine = client.get("/api/muse-chat/pending?source=claude", headers=key_headers).json()
+    assert mine["count"] == 1
+    replied = _reply(client, key_headers, body["item"]["id"], "네, 확인했습니다.")
+    assert replied["next_turn"] is None
 
 
 def test_ack_and_replies(client, key_headers):
